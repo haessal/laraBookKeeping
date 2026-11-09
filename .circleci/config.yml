@@ -3,52 +3,67 @@ version: 2.1
 jobs:
   spellcheck:
     docker:
-      - image: cimg/node:22.22.2
+      - image: cimg/node:24
     steps:
       - checkout
       - run:
-          name: Install CSpell
-          command: npx --yes cspell --version
+          name: Set up pnpm
+          command: |
+            corepack enable
+            corepack prepare pnpm@12.14.0 --activate
+      - run:
+          name: Install pnpm dependencies
+          command: |
+            pnpm install
       - run:
           name: Run CSpell
-          command: npx cspell --config .cSpell.json "**/*.{ts,tsx,php,md,yml,json}"
+          command: pnpm cspell --config .cSpell.json "**/*.{ts,tsx,php,md,yml,json}"
 
   formatcheck:
     docker:
-      - image: cimg/node:22.22.2
+      - image: cimg/node:24
     steps:
       - checkout
       - run:
-          name: Install npm dependencies
+          name: Set up pnpm
           command: |
-            cd book-keeping
-            npm install --legacy-peer-deps
+            corepack enable
+            corepack prepare pnpm@12.14.0 --activate
+      - run:
+          name: Install pnpm dependencies
+          command: |
+            pnpm install
       - run:
           name: Run prettier
           command: |
-            cd book-keeping
-            npx prettier --check "resources/views/**/*.blade.php" "resources/js/**/*.{js,jsx,ts,tsx}"
+            pnpm prettier --check "resources/views/**/*.blade.php" "resources/js/**/*.{js,jsx,ts,tsx}"
       - run:
-          name: Run lint
+          name: Run eslint
           command: |
-            cd book-keeping
-            npm run lint
+            pnpm eslint "resources/js/**/*.{js,jsx,ts,tsx}"
 
   build:
     docker:
-      - image: cimg/node:22.22.2
+      - image: cimg/php:8.5-node
     steps:
       - checkout
       - run:
-          name: Install npm dependencies
+          name: Install Composer dependencies
           command: |
-            cd book-keeping
-            npm install --legacy-peer-deps
+            composer install -n --prefer-dist
+      - run:
+          name: Set up pnpm
+          command: |
+            corepack enable
+            corepack prepare pnpm@12.14.0 --activate
+      - run:
+          name: Install pnpm dependencies
+          command: |
+            pnpm install
       - run:
           name: Build assets
           command: |
-            cd book-keeping
-            npm run build
+            pnpm run build
 
   static-analysis:
     docker:
@@ -58,12 +73,10 @@ jobs:
       - run:
           name: Install Composer dependencies
           command: |
-            cd book-keeping
             composer install -n --prefer-dist
       - run:
           name: Run PHPStan with Larastan extension
           command: |
-            cd book-keeping
             ./vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M
 
   phpunit:
@@ -83,7 +96,7 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install Xdebug 
+          name: Install Xdebug
           command: |
             sudo pecl channel-update pecl.php.net
             sudo pecl install xdebug
