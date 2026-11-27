@@ -3,6 +3,8 @@
 
 VERSION=${1:-"dev"}
 ARCHIVE_NAME="laraBookKeeping-${VERSION}.tar.gz"
+DEVCONTAINER_IMAGE="laravelinstaller:devcontainer"
+
 
 remove_storage() {
     local RM_TARGET=""
@@ -123,6 +125,54 @@ create_archive() {
         .
 }
 
+check_dependencies() {
+    if ! command -v tar &> /dev/null; then
+        echo "tar is not installed. Please install tar to continue."
+        exit 1
+    fi
+    if ! command -v php &> /dev/null; then
+        echo "php is not installed. Please install php to continue."
+        exit 1
+    fi
+}
+
+check_or_build_devcontainer() {
+    if docker image inspect "${DEVCONTAINER_IMAGE}" > /dev/null 2>&1; then
+        echo "Docker image ${DEVCONTAINER_IMAGE} already exists."
+    else
+        echo "Try to building Docker image: ${DEVCONTAINER_IMAGE}"
+        if [[ -f .devcontainer/workspace/Dockerfile ]]; then
+            docker build .devcontainer/workspace -t "${DEVCONTAINER_IMAGE}"
+            if [[ $? -ne 0 ]]; then
+                echo "Error: Failed to build Docker image ${DEVCONTAINER_IMAGE}."
+                exit 1
+            else
+                echo "Docker image ${DEVCONTAINER_IMAGE} built successfully."
+            fi
+        else
+            echo "Error: Dockerfile not found."
+            exit 1
+        fi
+    fi
+}
+
+
+# Check the environment configuration
+#
+# If running in a devcontainer, the build tools are expected to be already
+# installed. Otherwise, the build tools may not be available in the local
+# environment so run the build commands inside a devcontainer using docker run.
+BUILD_TOOL_READY=
+if [[ -f /.dockerenv ]]; then
+    echo "Running in Docker environment."
+    check_dependencies
+    BUILD_TOOL_READY=true
+else
+    echo "Running in local environment."
+    check_or_build_devcontainer
+    BUILD_TOOL_READY=false
+fi
+
 # Removing files in 'storage' that are not needed in the release archive.
 remove_storage
 
@@ -131,14 +181,24 @@ remove_public
 
 # Build assets
 echo "Building assets..."
-pnpm run build
+if [[ "${BUILD_TOOL_READY:-}" == "true" ]]; then
+    pnpm run build
+else
+    docker run --rm -v "$(pwd)":/workspace -w /workspace \
+        ${DEVCONTAINER_IMAGE} bash -c "pnpm run build"
+fi
 
 # Deleting filesabout phpdoc that will be regenerated
 remove_docs
 
 # Generating phpdoc
 echo "Generating phpdoc..."
-phpdoc run -d ./app -t ./docs --force
+if [[ "${BUILD_TOOL_READY:-}" == "true" ]]; then
+    phpdoc run -d ./app -t ./docs --force
+else
+    docker run --rm -v "$(pwd)":/workspace -w /workspace \
+        ${DEVCONTAINER_IMAGE} bash -c "phpdoc run -d ./app -t ./docs --force"
+fi
 
 # Create release archive
 create_archive
