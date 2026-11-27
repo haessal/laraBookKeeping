@@ -30,7 +30,8 @@
         "storage/inertia-devtools/**",
         "storage/logs/**",
         "vendor/**",
-        "vite.config.ts"
+        "vite.config.ts",
+        "*.sh"
     ],
     "allowCompoundWords": true,
     "dictionaries": ["php", "custom-words"],
