@@ -15,7 +15,7 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
             nodejs \
             npm \
-        && npm install -g n && n stable \
+        && npm install -g n && n stable && npm install --global pnpm@12.14.0 \
         && apt-get purge -y nodejs npm \
         && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN npm install -g npm-check-updates
@@ -29,15 +29,15 @@ RUN curl -sS https://getcomposer.org/installer | php \
     && mv composer.phar /usr/local/bin/composer
 
 # Copy the code of BookKeeping
-COPY ./book-keeping /var/book-keeping
+COPY . /var/book-keeping
 
 # Install the packages, build css assets and modify files related to apache as follows
 #  - Change owner of files that are loaded to apache
 #  - Link from apache Document Root
 RUN cd /var/book-keeping \
     && composer install --no-interaction --no-dev --optimize-autoloader --prefer-dist \
-    && npm install --legacy-peer-deps \
-    && npm run build \
+    && pnpm install --frozen-lockfile \
+    && pnpm run build \
     && chown -R www-data:www-data /var/book-keeping \
     && rm -R ../www/html && ln -s /var/book-keeping/public ../www/html
 
