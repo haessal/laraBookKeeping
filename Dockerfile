@@ -15,13 +15,6 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
         && npm install -g npm-check-updates \
         && corepack enable pnpm
 
-# Install libraries required by Composer/Laravel
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-            libonig-dev \
-            libzip-dev \
-        && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
-        && docker-php-ext-install bcmath mbstring zip pcntl
-
 # Install Composer
 RUN curl -sS https://getcomposer.org/installer | php && mv composer.phar /usr/local/bin/composer
 
