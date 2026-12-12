@@ -97,7 +97,6 @@ COPY ./database /var/book-keeping/database
 COPY ./public /var/book-keeping/public
 COPY ./resources /var/book-keeping/resources
 COPY ./routes /var/book-keeping/routes
-COPY ./storage /var/book-keeping/storage
 COPY ./.npmrc \
      ./artisan ./components.json \
      ./composer.json ./composer.lock \
