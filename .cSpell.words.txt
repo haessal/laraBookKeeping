@@ -10,6 +10,7 @@ bcmath
 beanstalkd
 bmewburn
 bradlc
+buildx
 cimg
 Curotec
 Documentor
@@ -23,16 +24,22 @@ libonig
 inertiajs
 intelephense
 mysqld
+Noto
 nunomaduro
 Otwell
 phpmyadmin
 ryanluker
+Segoe
+shivammathur
+styleci
 tightenco
 tzdata
 Vehikl
+vite
 
 # Misc
 dont
 EHLO
 NOWARNINGS
+oklch
 sasl

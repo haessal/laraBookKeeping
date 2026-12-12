@@ -3,6 +3,7 @@
     "language": "en",
     "ignorePaths": [
         ".env.*",
+        ".dockerignore",
         ".gitignore",
         ".phpdoc/**",
         ".prettierrc",
@@ -12,6 +13,7 @@
         "composer.json",
         "composer.lock",
         "cov.xml",
+        "Dockerfile",
         "deploy/**",
         "docs/**",
         "node_modules/**",
@@ -30,7 +32,8 @@
         "storage/inertia-devtools/**",
         "storage/logs/**",
         "vendor/**",
-        "vite.config.ts"
+        "vite.config.ts",
+        "*.sh"
     ],
     "allowCompoundWords": true,
     "dictionaries": ["php", "custom-words"],
