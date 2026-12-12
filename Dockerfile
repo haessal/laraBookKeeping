@@ -114,11 +114,9 @@ COPY ./.npmrc \
      ./tsconfig.json ./vite.config.ts \
      /var/book-keeping/
 
-COPY --from=dependencies /app/node_modules /var/book-keeping/node_modules
-COPY --from=dependencies /app/vendor /var/book-keeping/vendor
-
 COPY --from=assets /app/bootstrap/cache /var/book-keeping/bootstrap/cache
 COPY --from=assets /app/public/build /var/book-keeping/public/build
 COPY --from=assets /app/resources/js/actions /var/book-keeping/resources/js/actions
 COPY --from=assets /app/resources/js/routes /var/book-keeping/resources/js/routes
 COPY --from=assets /app/resources/js/wayfinder /var/book-keeping/resources/js/wayfinder
+COPY --from=assets /app/vendor /var/book-keeping/vendor
