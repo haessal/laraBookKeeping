@@ -93,11 +93,12 @@ create_archive() {
         --exclude='.phpdoc' \
         --exclude='.vscode' \
         --exclude='.zed' \
+        --exclude='compose.yaml' \
         --exclude='Dockerfile' \
         --exclude='eslint.config.js' \
         --exclude='phpstan.neon' \
         --exclude='phpunit.xml' \
-        --exclude='pint.js' \
+        --exclude='pint.json' \
         --exclude='.cSpell.json' \
         --exclude='.cSpell.words.txt' \
         --exclude='.dockerignore' \
