@@ -30,6 +30,7 @@ ryanluker
 tightenco
 tzdata
 Vehikl
+vite
 
 # Misc
 dont
