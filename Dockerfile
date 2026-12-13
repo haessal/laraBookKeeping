@@ -103,14 +103,7 @@ COPY ./database /var/book-keeping/database
 COPY ./public /var/book-keeping/public
 COPY ./resources/views /var/book-keeping/resources/views
 COPY ./routes /var/book-keeping/routes
-COPY ./.npmrc \
-     ./artisan ./components.json \
-     ./composer.json ./composer.lock \
-     ./package.json ./package-lock.json \
-     ./pnpm-lock.yaml ./pnpm-workspace.yaml \
-     ./README.md \
-     ./tsconfig.json ./vite.config.ts \
-     /var/book-keeping/
+COPY ./artisan ./composer.json /var/book-keeping/
 
 COPY --from=assets /app/bootstrap/cache /var/book-keeping/bootstrap/cache
 COPY --from=assets /app/public/build /var/book-keeping/public/build
