@@ -54,7 +54,8 @@ RUN mkdir -p bootstrap/cache && composer dump-autoload \
     && php artisan package:discover --ansi
 
 # Generate Wayfinder files
-RUN php artisan route:clear && php artisan wayfinder:generate
+RUN mkdir -p storage/framework/views && \
+    php artisan route:clear && php artisan wayfinder:generate
 
 # Generate frontend assets
 RUN mkdir -p /app/public/build && pnpm run build
@@ -71,23 +72,28 @@ RUN a2enmod rewrite
 RUN docker-php-ext-install pdo_mysql
 
 # Modify files related to apache as follows
-#  - Set up directory for logging
-#  - Link from apache Document Root
+#  - Set up directory for logging and 'storage' directory
 #  - Change owner of files that are loaded to apache
-RUN rm -R /var/log/apache2 \
-    && mkdir -p /var/log/bookkeeping/apache2 \
-    && mkdir -p /var/log/bookkeeping/laravel \
-    && mkdir -p /var/book-keeping && cd /var/book-keeping \
-    && mkdir -p storage && rm -Rf storage/logs && ln -s /var/log/bookkeeping/laravel storage/logs \
-    && rm -R ../www/html && ln -s /var/book-keeping/public ../www/html \
-    && chown -R www-data:www-data /var/book-keeping/storage \
-    && chown -R www-data:www-data /var/log/bookkeeping
-
-COPY --chown=www-data:www-data ./storage /var/book-keeping/storage
-
+#  - Link from apache Document Root
+RUN cd /var/log && rm -R apache2 \
+    && mkdir -p bookkeeping/apache2 \
+    && mkdir -p bookkeeping/laravel \
+    && chown -R www-data:www-data bookkeeping
 ENV APACHE_LOG_DIR=/var/log/bookkeeping/apache2
+RUN mkdir -p /var/book-keeping && cd /var/book-keeping \
+    && mkdir -p storage/app/private \
+    && mkdir -p storage/app/public \
+    && mkdir -p storage/cache/data \
+    && mkdir -p storage/framework/sessions \
+    && mkdir -p storage/framework/testing \
+    && mkdir -p storage/framework/views \
+    && ln -s /var/log/bookkeeping/laravel storage/logs \
+    && chown -R www-data:www-data storage
+RUN rm -R /var/www/html && mkdir -p /var/book-keeping/public \
+    && ln -s /var/book-keeping/public /var/www/html
 
 WORKDIR /var/book-keeping
+COPY --chown=www-data:www-data ./storage /var/book-keeping/storage
 
 # Copy the code of BookKeeping
 COPY ./app /var/book-keeping/app
