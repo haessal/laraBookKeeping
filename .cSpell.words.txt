@@ -27,6 +27,7 @@ nunomaduro
 Otwell
 phpmyadmin
 ryanluker
+styleci
 tightenco
 tzdata
 Vehikl
