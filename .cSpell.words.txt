@@ -23,10 +23,12 @@ libonig
 inertiajs
 intelephense
 mysqld
+Noto
 nunomaduro
 Otwell
 phpmyadmin
 ryanluker
+Segoe
 styleci
 tightenco
 tzdata
@@ -37,4 +39,5 @@ vite
 dont
 EHLO
 NOWARNINGS
+oklch
 sasl
