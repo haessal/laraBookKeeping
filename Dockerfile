@@ -101,7 +101,7 @@ COPY ./bootstrap /var/book-keeping/bootstrap
 COPY ./config /var/book-keeping/config
 COPY ./database /var/book-keeping/database
 COPY ./public /var/book-keeping/public
-COPY ./resources /var/book-keeping/resources
+COPY ./resources/views /var/book-keeping/resources/views
 COPY ./routes /var/book-keeping/routes
 COPY ./.npmrc \
      ./artisan ./components.json \
@@ -114,7 +114,4 @@ COPY ./.npmrc \
 
 COPY --from=assets /app/bootstrap/cache /var/book-keeping/bootstrap/cache
 COPY --from=assets /app/public/build /var/book-keeping/public/build
-COPY --from=assets /app/resources/js/actions /var/book-keeping/resources/js/actions
-COPY --from=assets /app/resources/js/routes /var/book-keeping/resources/js/routes
-COPY --from=assets /app/resources/js/wayfinder /var/book-keeping/resources/js/wayfinder
 COPY --from=assets /app/vendor /var/book-keeping/vendor
