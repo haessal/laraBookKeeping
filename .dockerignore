@@ -8,6 +8,7 @@
 .git/
 .gitattributes
 .github/
+.idea/
 .phpdoc/
 .phpunit.cache
 .phpunit.result.cache
@@ -17,11 +18,14 @@
 .vscode/
 .zed/
 bootstrap/cache/*
+build-release-archive.sh
 compose.yaml
 database/*.sqlite*
 deploy/
 docs/
 eslint.config.js
+init-devcontainer.sh
+init-devenv-sail.sh
 node_modules/
 phpstan.neon
 phpunit.xml
@@ -54,11 +58,11 @@ storage/inertia-devtools/
 storage/logs/
 storage/pail/
 tests/
+Thumbs.db
 vendor/
 **/.DS_Store
 **/.gitignore
 **/.gitkeep
-*.sh
 *.log
 *.tmp
 *.bak
