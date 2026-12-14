@@ -2,7 +2,6 @@
 # Initialize development environment with devcontainer.
 
 ENV_FILE=.env
-PNPM_VERSION=12.14.0
 
 function overwrite_env_file() {
     local env_file=$1
@@ -49,8 +48,8 @@ composer install
 
 # Install Node.js packages using pnpm
 echo "Installing Node.js dependencies"
-corepack "pnpm@${PNPM_VERSION}" --version
-corepack "pnpm@${PNPM_VERSION}" install --frozen-lockfile
+corepack pnpm --version
+corepack pnpm install --frozen-lockfile
 
 echo "Creating .env file from .env.example"
 cp .env.example ${ENV_FILE}
@@ -63,6 +62,6 @@ echo "Running database migrations"
 php artisan migrate:fresh --seed
 
 # Build assets
-corepack "pnpm@${PNPM_VERSION}" run build
+corepack pnpm run build
 
 echo "Completed successfully"

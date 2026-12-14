@@ -25,7 +25,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
         && apt-get install -y nodejs \
         && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
         && npm install -g npm-check-updates \
-        && corepack enable pnpm
+        && corepack enable pnpm \
+        && corepack prepare pnpm@12.14.0 --activate
 
 # Install CSpell(command line tool for spell checking code)
 RUN npm install -g cspell
