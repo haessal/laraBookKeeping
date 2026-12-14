@@ -82,48 +82,30 @@ remove_docs() {
 create_archive() {
     echo "Creating archive: ${ARCHIVE_NAME}"
     tar -cvzf "${ARCHIVE_NAME}" \
-        --exclude='deploy' \
-        --exclude='node_modules' \
-        --exclude='tests' \
-        --exclude='vendor' \
-        --exclude='.circleci' \
-        --exclude='.devcontainer' \
-        --exclude='.git' \
-        --exclude='.github' \
-        --exclude='.phpdoc' \
-        --exclude='.vscode' \
-        --exclude='.zed' \
-        --exclude='compose.yaml' \
-        --exclude='Dockerfile' \
-        --exclude='eslint.config.js' \
-        --exclude='phpstan.neon' \
-        --exclude='phpunit.xml' \
-        --exclude='pint.json' \
-        --exclude='.cSpell.json' \
-        --exclude='.cSpell.words.txt' \
-        --exclude='.dockerignore' \
-        --exclude='.editorconfig' \
-        --exclude='.gitattributes' \
-        --exclude='.phpunit.result.cache' \
-        --exclude='.prettierignore' \
-        --exclude='.prettierrc' \
-        --exclude='.styleci.yml' \
         --exclude='public/hot' \
         --exclude='public/storage' \
         --exclude='public/fonts-manifest.dev.json' \
         --exclude='storage/debugbar' \
         --exclude='storage/inertia-devtools' \
-        --exclude='.env*' \
         --exclude='*.DS_Store' \
         --exclude='*.gitignore' \
         --exclude='*.gitkeep' \
-        --exclude='*.sh' \
         --exclude='*.log' \
         --exclude='*.tmp' \
         --exclude='*.bak' \
         --exclude='*.swp' \
-        --exclude='*.tar.gz' \
-        .
+        app \
+        artisan \
+        bootstrap \
+        composer.json \
+        composer.lock \
+        config \
+        database/migrations \
+        docs \
+        public \
+        resources/views \
+        routes \
+        storage
 }
 
 check_dependencies() {
@@ -174,22 +156,22 @@ else
     BUILD_TOOL_READY=false
 fi
 
-# Removing files in 'storage' that are not needed in the release archive.
-remove_storage
-
 # Deleting files in 'public' that will be regenerated
 remove_public
 
 # Build assets
 echo "Building assets..."
 if [[ "${BUILD_TOOL_READY:-}" == "true" ]]; then
+    php artisan route:clear
+    php artisan wayfinder:generate
     pnpm run build
 else
     docker run --rm -v "$(pwd)":/workspace -w /workspace \
-        ${DEVCONTAINER_IMAGE} bash -c "pnpm run build"
+        ${DEVCONTAINER_IMAGE} bash -c \
+        "php artisan route:clear && php artisan wayfinder:generate && pnpm run build"
 fi
 
-# Deleting filesabout phpdoc that will be regenerated
+# Deleting files about phpdoc that will be regenerated
 remove_docs
 
 # Generating phpdoc
@@ -200,6 +182,9 @@ else
     docker run --rm -v "$(pwd)":/workspace -w /workspace \
         ${DEVCONTAINER_IMAGE} bash -c "phpdoc run -d ./app -t ./docs --force"
 fi
+
+# Removing files in 'storage' that are not needed in the release archive.
+remove_storage
 
 # Create release archive
 create_archive
