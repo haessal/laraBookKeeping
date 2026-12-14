@@ -75,26 +75,27 @@ RUN docker-php-ext-install pdo_mysql
 #  - Change owner of files that are loaded to apache
 #  - Link from apache Document Root
 RUN cd /var/log && rm -R apache2 \
-    && mkdir -p bookkeeping/apache2 \
-    && mkdir -p bookkeeping/laravel \
+    && mkdir -p \
+        bookkeeping/apache2 \
+        bookkeeping/laravel \
     && chown -R www-data:www-data bookkeeping
 ENV APACHE_LOG_DIR=/var/log/bookkeeping/apache2
 RUN mkdir -p /var/book-keeping && cd /var/book-keeping \
-    && mkdir -p storage/app/private \
-    && mkdir -p storage/app/public \
-    && mkdir -p storage/cache/data \
-    && mkdir -p storage/framework/sessions \
-    && mkdir -p storage/framework/testing \
-    && mkdir -p storage/framework/views \
+    && mkdir -p \
+        storage/app/private \
+        storage/app/public \
+        storage/cache/data \
+        storage/framework/sessions \
+        storage/framework/testing \
+        storage/framework/views \
     && ln -s /var/log/bookkeeping/laravel storage/logs \
     && chown -R www-data:www-data storage
 RUN rm -R /var/www/html && mkdir -p /var/book-keeping/public \
     && ln -s /var/book-keeping/public /var/www/html
 
 WORKDIR /var/book-keeping
-COPY --chown=www-data:www-data ./storage /var/book-keeping/storage
 
-# Copy the code of BookKeeping
+# Copy Laravel application files
 COPY ./app /var/book-keeping/app
 COPY ./bootstrap /var/book-keeping/bootstrap
 COPY ./config /var/book-keeping/config
@@ -102,8 +103,17 @@ COPY ./database /var/book-keeping/database
 COPY ./public /var/book-keeping/public
 COPY ./resources/views /var/book-keeping/resources/views
 COPY ./routes /var/book-keeping/routes
-COPY ./artisan ./composer.json /var/book-keeping/
 
+# Copy Laravel 'storage' directory
+COPY --chown=www-data:www-data ./storage /var/book-keeping/storage
+
+# Copy Laravel 'artisan about' command
+COPY ./artisan /var/book-keeping/
+COPY ./composer.json /var/book-keeping/
+
+# Copy Composer dependencies
+COPY --from=assets /app/vendor /var/book-keeping/vendor
+
+# Copy generated files
 COPY --from=assets /app/bootstrap/cache /var/book-keeping/bootstrap/cache
 COPY --from=assets /app/public/build /var/book-keeping/public/build
-COPY --from=assets /app/vendor /var/book-keeping/vendor
