@@ -81,6 +81,8 @@ RUN cd /var/log && rm -R apache2 \
 ENV APACHE_LOG_DIR=/var/log/bookkeeping/apache2
 
 # Create Laravel directories
+COPY ./storage /var/book-keeping/storage
+
 RUN mkdir -p /var/book-keeping && cd /var/book-keeping \
     && mkdir -p \
         storage/app/private \
@@ -91,8 +93,6 @@ RUN mkdir -p /var/book-keeping && cd /var/book-keeping \
         storage/framework/views \
     && ln -s /var/log/bookkeeping/laravel storage/logs \
     && chown -R www-data:www-data storage
-
-COPY --chown=www-data:www-data ./storage /var/book-keeping/storage
 
 # Configure Apache DocumentRoot
 RUN rm -R /var/www/html \
