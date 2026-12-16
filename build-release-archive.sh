@@ -142,18 +142,27 @@ check_or_build_devcontainer() {
 
 # Check the environment configuration
 #
-# If running in a devcontainer, the build tools are expected to be already
-# installed. Otherwise, the build tools may not be available in the local
-# environment so run the build commands inside a devcontainer using docker run.
+# If running in GitHub Actions or a devcontainer, the build tools are expected
+# to be already installed. Otherwise, the build tools may not be available in
+# the local environment so run the build commands inside a devcontainer using
+# docker run.
 BUILD_TOOL_READY=
-if [[ -f /.dockerenv ]]; then
-    echo "Running in Docker environment."
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    echo "Running in GitHub Actions environment."
+    # In GitHub Actions environment, pnpm and phpdoc should be installed
+    # before the script is run
     check_dependencies
     BUILD_TOOL_READY=true
 else
-    echo "Running in local environment."
-    check_or_build_devcontainer
-    BUILD_TOOL_READY=false
+    if [[ -f /.dockerenv ]]; then
+        echo "Running in Docker environment."
+        check_dependencies
+        BUILD_TOOL_READY=true
+    else
+        echo "Running in local environment."
+        check_or_build_devcontainer
+        BUILD_TOOL_READY=false
+    fi
 fi
 
 # Deleting files in 'public' that will be regenerated
