@@ -91,9 +91,9 @@ RUN mkdir -p /var/book-keeping && cd /var/book-keeping \
         storage/framework/sessions \
         storage/framework/testing \
         storage/framework/views \
-    && cd storage \
-    && ln -s /var/log/bookkeeping/laravel logs \
-    && chown -R www-data:www-data .
+    && rm -rf storage/logs \
+    && ln -s /var/log/bookkeeping/laravel storage/logs \
+    && chown -R www-data:www-data storage
 
 # Configure Apache DocumentRoot
 RUN rm -R /var/www/html \
