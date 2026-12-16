@@ -10,6 +10,7 @@ bcmath
 beanstalkd
 bmewburn
 bradlc
+buildx
 cimg
 Curotec
 Documentor
