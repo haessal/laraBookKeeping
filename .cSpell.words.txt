@@ -30,6 +30,7 @@ Otwell
 phpmyadmin
 ryanluker
 Segoe
+shivammathur
 styleci
 tightenco
 tzdata
