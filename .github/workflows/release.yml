@@ -11,13 +11,31 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           extensions: mbstring, zip, bcmath, pdo_mysql, pcntl, sodium
+
+      - name: Install Composer and dependencies
+        run: |
+          curl -sS -L https://getcomposer.org/installer -o composer-setup.php
+          php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+          composer install \
+            --no-dev \
+            --no-interaction \
+            --no-progress \
+            --prefer-dist \
+            --optimize-autoloader \
+            --no-scripts
+          mkdir -p bootstrap/cache
+          composer dump-autoload \
+            --no-dev \
+            --optimize \
+            --no-scripts
+          php artisan package:discover --ansi
 
       - name: Install phpDocumentor
         run: |
@@ -26,43 +44,21 @@ jobs:
           sudo mv phpdoc.phar /usr/local/bin/phpdoc
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
-      - name: Install npm dependencies
-        working-directory: book-keeping
-        run: npm install --legacy-peer-deps
-
-      - name: Build assets
-        working-directory: book-keeping
-        run: npm run build
-
-      - name: Generate code reference
-        working-directory: book-keeping
-        run: phpdoc -d ./app -t ./docs --ignore="vendor/*,node_modules/*,tests/*"
-
-      - name: Create release archive
+      - name: Install pnpm and dependencies
         run: |
-          tar -czf laraBookKeeping-${{ github.ref_name }}.tar.gz \
-            --exclude='book-keeping/.DS_Store' \
-            --exclude='book-keeping/.env' \
-            --exclude='book-keeping/.gitattributes' \
-            --exclude='book-keeping/.gitignore' \
-            --exclude='book-keeping/.phpdoc' \
-            --exclude='book-keeping/.phpunit.result.cache' \
-            --exclude='book-keeping/.phpunit.cache' \
-            --exclude='book-keeping/.prettierignore' \
-            --exclude='book-keeping/.prettierrc' \
-            --exclude='book-keeping/node_modules' \
-            --exclude='book-keeping/phpstan.neon' \
-            --exclude='book-keeping/phpunit.xml' \
-            --exclude='book-keeping/tests' \
-            --exclude='book-keeping/vendor' \
-            book-keeping/
+          corepack enable pnpm
+          corepack prepare pnpm@12.14.0 --activate
+          pnpm install --frozen-lockfile
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Build release archive include assets, docs
+        run: ./build-release-archive.sh ${{ github.ref_name }}
+
+      - name: Send archive to GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
           files: laraBookKeeping-${{ github.ref_name }}.tar.gz
           generate_release_notes: true
