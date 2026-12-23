@@ -14,5 +14,6 @@ parameters:
         - app/Http/Controllers/Settings/SecurityController.php
         - app/Http/Requests/Settings/ProfileUpdateRequest.php
         - app/Providers/FortifyServiceProvider.php
+        - config/sanctum.php
         - database/factories/UserFactory.php
     level: 9
