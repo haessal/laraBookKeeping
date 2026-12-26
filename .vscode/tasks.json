@@ -1,5 +1,10 @@
 {
     "version": "2.0.0",
     "tasks": [
+        {
+            "label": "spellcheck",
+            "type": "shell",
+            "command": "pnpm cspell --config .cSpell.json '**/*.{ts,tsx,php,md,yml,json}'"
+        },
     ]
 }
