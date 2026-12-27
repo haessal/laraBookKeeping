@@ -6,5 +6,10 @@
             "type": "shell",
             "command": "pnpm cspell --config .cSpell.json '**/*.{ts,tsx,php,md,yml,json}'"
         },
+        {
+            "label": "build asset",
+            "type": "shell",
+            "command": "pnpm run build"
+        },
     ]
 }
