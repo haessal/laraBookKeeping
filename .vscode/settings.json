@@ -2,6 +2,8 @@
     "files.associations": {
         "*.css": "tailwindcss"
     },
+    "npm.packageManager": "pnpm",
+    "npm.scriptRunner": "pnpm",
     "tailwindCSS.classAttributes": [
         "class",
         "className",
