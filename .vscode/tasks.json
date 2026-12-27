@@ -7,6 +7,16 @@
             "command": "pnpm cspell --config .cSpell.json '**/*.{ts,tsx,php,md,yml,json}'"
         },
         {
+            "label": "HTML/CSS format check and fix",
+            "type": "shell",
+            "command": "pnpm prettier --write 'resources/views/**/*.blade.php' 'resources/js/**/*.{js,jsx,ts,tsx}'"
+        },
+        {
+            "label": "JavaScript/TypeScript format check and fix",
+            "type": "shell",
+            "command": "pnpm eslint --fix 'resources/js/**/*.{js,jsx,ts,tsx}'"
+        },
+        {
             "label": "build asset",
             "type": "shell",
             "command": "pnpm run build"
