@@ -186,10 +186,11 @@ remove_docs
 # Generating phpdoc
 echo "Generating phpdoc..."
 if [[ "${BUILD_TOOL_READY:-}" == "true" ]]; then
-    phpdoc run -d ./app -t ./docs --force
+    phpdoc run -d ./app -t ./docs --force --ignore="vendor/*,node_modules/*,tests/*"
 else
     docker run --rm -v "$(pwd)":/workspace -w /workspace \
-        ${DEVCONTAINER_IMAGE} bash -c "phpdoc run -d ./app -t ./docs --force"
+        ${DEVCONTAINER_IMAGE} bash -c \
+        "phpdoc run -d ./app -t ./docs --force --ignore='vendor/*,node_modules/*,tests/*'"
 fi
 
 # Removing files in 'storage' that are not needed in the release archive.
