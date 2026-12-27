@@ -11,5 +11,16 @@
             "type": "shell",
             "command": "pnpm run build"
         },
+        {
+            "label": "unit test and coverage",
+            "type": "shell",
+            "command": "./vendor/bin/phpunit --coverage-clover ./storage/logs/cov.xml",
+            "options": {
+                "env": {
+                    "XDEBUG_MODE": "coverage"
+                }
+            },
+            "dependsOn": "build asset"
+        },
     ]
 }
