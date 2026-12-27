@@ -17,6 +17,16 @@
             "command": "pnpm eslint --fix 'resources/js/**/*.{js,jsx,ts,tsx}'"
         },
         {
+            "label": "PHP static analysis",
+            "type": "shell",
+            "command": "./vendor/bin/phpstan analyse -c phpstan.neon",
+            "options": {
+                "env": {
+                    "XDEBUG_MODE": "off"
+                }
+            }
+        },
+        {
             "label": "build asset",
             "type": "shell",
             "command": "pnpm run build"
