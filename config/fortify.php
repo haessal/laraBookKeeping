@@ -143,7 +143,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        ...(env('APP_ENABLE_USER_REGISTER', false) ? [Features::registration()] : []),
         Features::resetPasswords(),
         Features::emailVerification(),
     ],
