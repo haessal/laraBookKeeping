@@ -28,7 +28,7 @@ class RegistrationTest extends TestCase
     public function test_new_users_can_register()
     {
         $response = $this->post(route('register.store'), [
-            'name' => 'Test User',
+            'name' => 'Test-User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -41,12 +41,12 @@ class RegistrationTest extends TestCase
     public function test_user_names_must_be_unique()
     {
         User::factory()->create([
-            'name' => 'Duplicate Name',
+            'name' => 'Duplicate-Name',
             'email' => 'first@example.com',
         ]);
 
         $response = $this->post(route('register.store'), [
-            'name' => 'Duplicate Name',
+            'name' => 'Duplicate-Name',
             'email' => 'second@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -59,12 +59,12 @@ class RegistrationTest extends TestCase
     public function test_users_cannot_register_with_an_email_already_in_use()
     {
         User::factory()->create([
-            'name' => 'First User',
+            'name' => 'First-User',
             'email' => 'shared@example.com',
         ]);
 
         $response = $this->post(route('register.store'), [
-            'name' => 'Second User',
+            'name' => 'Second-User',
             'email' => 'shared@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -72,5 +72,19 @@ class RegistrationTest extends TestCase
 
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    public function test_usernames_must_follow_the_username_format()
+    {
+        foreach (['-invalid', 'invalid-', 'invalid--name', 'invalid name', 'invalid_name'] as $name) {
+            $response = $this->post(route('register.store'), [
+                'name' => $name,
+                'email' => str_replace(['-', ' ', '_'], '', $name).'@example.com',
+                'password' => 'password',
+                'password_confirmation' => 'password',
+            ]);
+
+            $response->assertSessionHasErrors('name');
+        }
     }
 }
