@@ -30,7 +30,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">Username</Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -39,7 +39,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="username"
-                                    placeholder="Name"
+                                    placeholder="Username"
                                 />
                                 <InputError message={errors.name} />
                             </div>
