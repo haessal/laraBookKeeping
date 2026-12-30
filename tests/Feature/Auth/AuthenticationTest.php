@@ -4,7 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -92,13 +91,25 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        RateLimiter::increment(md5('login'.implode('|', [strtolower($user->name), '127.0.0.1'])), amount: 5);
+        foreach (range(1, 5) as $attempt) {
+            $this->post(route('login.store'), [
+                'name' => $user->name,
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('name');
+        }
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->from(route('login'))->post(route('login.store'), [
             'name' => $user->name,
             'password' => 'wrong-password',
         ]);
 
-        $response->assertTooManyRequests();
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('name');
+
+        $this->assertStringContainsString(
+            'Too many login attempts.',
+            session('errors')->first('name'),
+        );
     }
 }
