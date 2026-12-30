@@ -19,5 +19,6 @@
         "{?\\s?[\\w].*:\\s*?[\"'`]([^\"'`]*).*?,?\\s?}?"
         ]
     ],
+    "tailwindCSS.lint.suggestCanonicalClasses": "warning",
     "tailwindCSS.experimental.configFile": "resources/css/app.css"
 }
