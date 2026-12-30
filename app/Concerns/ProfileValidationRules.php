@@ -32,6 +32,7 @@ trait ProfileValidationRules
             'required',
             'string',
             'max:255',
+            'regex:/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),
